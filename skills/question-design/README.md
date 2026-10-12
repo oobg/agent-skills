@@ -8,6 +8,7 @@
 
 - 막연한 상황을 AI에게 물어볼 질문으로 바꾸고 싶을 때
 - 기존 프롬프트의 전제와 사각지대를 점검할 때
+- 애매한 단어를 문답으로 구체화하고 싶을 때
 - 기획안, 전략, 분석 문서를 적대적으로 검토할 때
 - 사실 검증과 논리 검토의 순서를 분리해야 할 때
 - 리뷰를 어디서 끝낼지 기준이 필요할 때
@@ -55,6 +56,7 @@ question-design/
 │   └── flow-synthesizer.md
 └── references/
     ├── mode-a.md
+    ├── ambiguity-clarification.md
     ├── mode-b.md
     ├── cross-model-review.md
     └── ontology-boost.md
@@ -62,6 +64,8 @@ question-design/
 
 - [`SKILL.md`](SKILL.md): 트리거, 공통 원칙, 모드 라우팅
 - [`references/mode-a.md`](references/mode-a.md): 질문 설계 절차
+- [`references/ambiguity-clarification.md`](references/ambiguity-clarification.md): 애매한
+  단어를 사용자의 사례에서 출발해 함께 정의하는 문답과 종료 정리 방식
 - [`references/mode-b.md`](references/mode-b.md): 리뷰 사이클과 종료 조건
 - [`references/cross-model-review.md`](references/cross-model-review.md): 호출 어댑터(스킬 또는
   도구)의 외부 모델 호출 기능으로 provider 간 프레임 차이를 검토할 때의 세션별 동의,
