@@ -27,7 +27,8 @@
       "target": "skills/domain-ontology/SKILL.md",
       "all": [
         "Ask before ingesting or mutating (never write silently)",
-        "`--tenant` is required"
+        "The tenant-specific credential is the boundary.",
+        "Send each document with that tenant's own credential."
       ],
       "none": []
     },

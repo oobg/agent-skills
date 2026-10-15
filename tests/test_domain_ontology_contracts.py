@@ -59,14 +59,28 @@ class DomainOntologyContractTests(unittest.TestCase):
         )
         table_tenants = set(re.findall(r"`([a-z]+)`", tenant_row))
 
-        load_command = re.search(
-            r"docs\.py load <json> --tenant <([^>]+)>", self.text
+        # Ingestion goes through server intake; the tenant placeholder selects
+        # that tenant's own credential file.
+        self.assertIn(
+            "onto --config ~/.config/onto/<tenant>-documents.json ingest documents send",
+            self.text,
         )
-        self.assertIsNotNone(load_command)
-        cli_tenants = set(load_command.group(1).split("|"))
+        self.assertIn("The tenant-specific credential is the boundary.", self.text)
+
+        # The consent question must offer every tenant as a choice.
+        labels = {
+            "회사": "company",
+            "개인": "personal",
+            "공용": "shared",
+            "소설": "novel",
+            "블로그": "blog",
+        }
+        choice = re.search(r"\*\*((?:[가-힣]+ / )+[가-힣]+)\*\* 어느 테넌트", self.text)
+        self.assertIsNotNone(choice)
+        offered = {labels[label] for label in choice.group(1).split(" / ")}
 
         self.assertEqual(expected, table_tenants)
-        self.assertEqual(expected, cli_tenants)
+        self.assertEqual(expected, offered)
 
     def test_creative_tenants_keep_scope_and_source_boundaries(self):
         contracts = {
