@@ -7,8 +7,8 @@ description: "Use only when the user explicitly invokes /new-space to create an 
 
 `/new-space`가 호출되면 현재 프로젝트를 Git 기반과 Orca folder 기반 중 하나로 먼저 판정한다.
 Git 프로젝트에는 branch/base를 검증한 Orca linked worktree를 만들고, folder 또는 non-Git
-프로젝트에는 branch 없는 Orca folder workspace를 만든다. 두 경로 모두 생성 결과를 검증한
-뒤에만 agent handoff를 제안한다.
+프로젝트에는 branch 없는 Orca folder workspace를 만든다. handoff 여부는 첫 Question에서
+branch/base 같은 다른 확인과 함께 받고, 생성 결과를 검증한 뒤에만 실행한다.
 
 ## 1. 작업과 프로젝트 종류를 확인한다
 
@@ -65,8 +65,9 @@ release를 확인한다. remote 이름이나 `main`을 확인 없이 가정하�
 
 명시된 base에는 `preflight --base <exact-ref>`를 사용한다. 기본 정책에는 완성 branch,
 `--main-ref`, 같은 remote의 `--release-glob`을 전달한다. 활성 release가 0개면 기본 branch,
-1개면 해당 release를 고르고, 2개 이상이면 선택받는다. 완성 branch와 base를 Question 계열
-도구로 한 번에 확인하며 추천안에 `(추천)`을 표시한다. 이미 둘 다 확정했으면 반복하지 않는다.
+1개면 해당 release를 고르고, 2개 이상이면 선택받는다. 완성 branch와 base, 6절의 handoff 여부를
+Question 계열 도구의 한 번의 호출로 함께 확인하며 추천안에 `(추천)`을 표시한다. 이미 확정한
+항목은 반복하지 않는다.
 
 preflight가 branch 충돌, 잘못된 ref 또는 모호한 base로 실패하면 생성하지 않는다. 출력된
 `base_sha`는 생성 뒤 검증 기준으로 보관한다.
@@ -135,18 +136,26 @@ paired remote host의 경로를 로컬 helper가 볼 수 없다는 사실을 확
 추가한다. 이때 worktree `hostId`가 문자열이고 `local`이 아닌지 확인한 뒤 로컬 존재 검사를
 생략하고 서로 일치하는 repo/worktree readback을 권위로 삼는다.
 
-## 6. 보고하고 handoff를 묻는다
+## 6. handoff 여부는 첫 Question에서 받는다
 
-성공하면 workspace 경로와 exact full id, Git이면 branch/base SHA와 보정 결과, folder이면
-`kind: folder` 검증 결과, 다음 할 일을 보고한다. 그 뒤 Question 계열 도구로 묻는다.
+생성 명령을 실행하기 전 첫 Question 호출에 다음 질문을 함께 넣는다. Git이면 3절의 branch/base
+확인과 같은 호출에, folder이면 생성 전 단독 Question으로 묻는다. 요청이나 유효한 저장 선호로
+이미 정해졌으면 묻지 않는다.
 
 > 새 작업 공간에서 현재와 같은 AI 모델을 시작하고, 지금까지의 작업 내용을 넘길까요?
 
-선택지는 **시작하고 핸드오프**와 **작업 공간만 만들기**다. 무응답은 동의가 아니다. 첫 번째를
-고르면 `references/orca.md`의 절차에 따라 Git과 folder 모두 생성·검증에 사용한 같은 exact
-full id로 handoff한다. 확인된 approval policy와 sandbox mode도 지원되는 Codex CLI 인자로
-승계하며, 알 수 없거나 일부만 표현할 수 있으면 그 한계를 함께 알리고 새 세션 기본값 사용 여부를
-선택받는다. workspace를 다시 만들거나 승인 질문을 반복하지 않는다.
+선택지는 **시작하고 핸드오프**와 **작업 공간만 만들기**다. 무응답은 동의가 아니다. approval
+policy, sandbox mode나 effort를 알 수 없거나 일부만 표현할 수 있으면 그 한계와 새 세션 기본값
+사용 여부도 이 호출에서 함께 묻는다. 생성 뒤에는 handoff 질문을 다시 하지 않는다.
+
+## 7. 보고하고 선택대로 handoff한다
+
+성공하면 workspace 경로와 exact full id, Git이면 branch/base SHA와 보정 결과, folder이면
+`kind: folder` 검증 결과, 다음 할 일을 보고한다. 생성이나 검증이 실패하면 handoff를 골랐어도
+실행하지 않는다. **시작하고 핸드오프**를 골랐으면 `references/orca.md`의 절차에 따라 Git과
+folder 모두 생성·검증에 사용한 같은 exact full id로 handoff한다. 확인된 approval policy와
+sandbox mode도 지원되는 Codex CLI 인자로 승계한다. workspace를 다시 만들거나 승인 질문을
+반복하지 않는다.
 
 commit, push와 개발 서버 실행은 별도 요청이 있을 때만 한다.
 

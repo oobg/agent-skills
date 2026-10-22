@@ -53,8 +53,8 @@ orca repo add --path <absolute-folder> --json
 
 `worktree current --json` 또는 `repo list --json`에서 정확한 Git repo를 확인합니다. 독립 작업은
 `--no-parent`, 명시된 stacked 작업은 `--parent-worktree active`로 생성합니다. 확정한 base를
-`--base-branch`로 전달하고 `--json`을 사용합니다. agent handoff는 생성 뒤 선택받으므로
-`--agent`와 `--prompt`를 넣지 않습니다.
+`--base-branch`로 전달하고 `--json`을 사용합니다. agent handoff는 첫 Question에서 선택받고
+검증 뒤에 실행하므로 `--agent`와 `--prompt`를 넣지 않습니다.
 
 성공 envelope에서 exact full id, path, branch를 한 번 파싱해
 `scripts/new_space.py finalize --apply`에 전달합니다.
@@ -104,7 +104,7 @@ worktree path도 `--worktree`와 대조합니다. exit 0, `ok: true`, `workspace
 
 ## 동의 후 handoff
 
-Question에서 **시작하고 핸드오프**를 선택한 경우에만 생성·검증에 사용한 exact full id에 새
+생성 전 첫 Question에서 **시작하고 핸드오프**를 선택했고 생성·검증이 성공한 경우에만 생성·검증에 사용한 exact full id에 새
 terminal을 만듭니다. Git과 folder workspace 모두 id를 줄이거나 path로 대체하지 않습니다.
 새 workspace를 다시 만들지 않고 기본 terminal도 삭제하지 않습니다.
 
@@ -115,8 +115,8 @@ Codex CLI가 지원하는 값이면 각각 `-a <approval_policy>`와 `-s <sandbo
 `never`, `danger-full-access`처럼 특정 값을 고정하거나 확인되지 않은 값을 추측하지 않습니다.
 effort만 알 수 없다면 첫 Question에 “effort는 확인되지 않아 새 세션 기본값을 사용한다”는
 사실을 함께 표시하고 두 선택지 중 하나를 받습니다. approval policy 또는 sandbox mode를 알
-수 없거나 CLI가 해당 인자를 지원하지 않으면 그 사실을 handoff 확인에 함께 표시하고, 새
-세션의 기본값을 사용할지 선택받습니다. 예를 들어
+수 없거나 CLI가 해당 인자를 지원하지 않으면 그 사실을 첫 Question의 handoff 확인에 함께
+표시하고, 새 세션의 기본값을 사용할지 선택받습니다. 예를 들어
 `workspace-write`만 전달할 수 있고 네트워크 허용이나 추가 쓰기 경로 같은 별도 제한을 표현할
 수 없다면 mode만으로 완전한 권한 승계를 주장하지 않습니다. model 자체를 알 수 없으면 같은
 model이라고 주장하지 말고 필요한 값만 묻습니다. 동의 뒤 같은 확인을 반복하지 않습니다.
