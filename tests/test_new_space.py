@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -13,6 +14,49 @@ SCRIPT = ROOT / "skills" / "new-space" / "scripts" / "new_space.py"
 
 def run(*args, cwd=None, check=True, env=None):
     return subprocess.run(args, cwd=cwd, check=check, text=True, capture_output=True, env=env)
+
+
+def numbered_sections(markdown):
+    sections = {}
+    for chunk in re.split(r"^## (?=\d+\. )", markdown, flags=re.MULTILINE)[1:]:
+        number, _, body = chunk.partition(".")
+        sections[int(number)] = body
+    return sections
+
+
+def folder_handoff_route_problems(skill, orca):
+    """Return why a folder workspace could be created before the handoff Question."""
+    problems = []
+    sections = numbered_sections(skill)
+    bullets = re.findall(r"^- (.+(?:\n  .+)*)", sections.get(1, ""), flags=re.MULTILINE)
+    for marker, label in (("**folder 기반**", "등록된 folder"), ("등록되지 않은 경로", "미등록 folder")):
+        bullet = next((item for item in bullets if marker in item), "")
+        if "6~7절" not in bullet:
+            problems.append(f"1절의 {label} 경로가 6~7절로 이어지지 않음")
+    if not re.search(r"첫 Question이 필요하면 두 경로 모두 Orca 상태를 바꾸는 첫 명령\(`repo add`,\s*`worktree create`\)보다\s*먼저", sections.get(1, "")):
+        problems.append("1절이 두 경로 모두 상태 변경 전에 첫 Question을 받게 하지 않음")
+    if not re.search(r"6절의 설정 확인 결과와\s*handoff 여부를 Question 계열 도구의 한 번의 호출로", sections.get(3, "")):
+        problems.append("3절이 branch/base와 handoff 여부를 한 호출로 묻지 않음")
+    # 명령 이름은 설명 문장에도 나오므로, Orca 상태를 바꾸는 명령이 든 첫 코드 블록을 등록 위치로 본다.
+    folder = sections.get(5, "")
+    mutating = next(
+        (block.start() for block in re.finditer(r"```.*?```", folder, flags=re.DOTALL)
+         if re.search(r"repo add|setup-existing-folder|worktree create", block.group())),
+        -1,
+    )
+    question = folder.find("6절의 첫 Question")
+    if question < 0 or mutating < 0 or question > mutating:
+        problems.append("5절이 등록 전에 6절의 첫 Question을 받지 않음")
+    handoff = sections.get(6, "")
+    settings, prompt = handoff.find("session metadata"), handoff.find("\n> ")
+    if "첫 Question" not in handoff.splitlines()[0] or settings < 0 or prompt < 0 or settings > prompt:
+        problems.append("6절이 설정 확인 뒤 첫 Question으로 handoff를 묻지 않음")
+    check, consent = orca.find("## 첫 Question 전 실행 설정 확인"), orca.find("## 동의 후 handoff")
+    if check < 0 or consent < 0 or check > consent:
+        problems.append("orca.md의 설정 확인이 handoff 절보다 앞에 없음")
+    if not re.search(r"미등록 non-Git 경로는 첫 Question을 받은 뒤", orca):
+        problems.append("orca.md의 folder 등록이 첫 Question 뒤로 정해지지 않음")
+    return problems
 
 
 class NewSpaceScriptTests(unittest.TestCase):
@@ -476,6 +520,11 @@ class NewSpaceScriptTests(unittest.TestCase):
                 content = document.read_text(encoding="utf-8").lower()
                 self.assertNotIn("plain git fallback", content)
                 self.assertNotIn("fallback을 선택", content)
+
+    def test_new_space_folder_route_asks_handoff_before_registration(self):
+        skill = (ROOT / "skills" / "new-space" / "SKILL.md").read_text(encoding="utf-8")
+        orca = (ROOT / "skills" / "new-space" / "references" / "orca.md").read_text(encoding="utf-8")
+        self.assertEqual(folder_handoff_route_problems(skill, orca), [])
 
 
 if __name__ == "__main__":

@@ -39,15 +39,46 @@ python3 <skill-directory>/scripts/context_cache.py orca-remember \
 현재 프로젝트의 Git top level 여부와 `repo list --json`의 exact absolute path 및 `kind`를 함께
 확인합니다. 기본 checkout을 포함한 Git 프로젝트는 Git worktree 흐름을 사용합니다. Git
 저장소가 아니면서 exact path가 `kind: folder`인 repo는 folder workspace 흐름을 사용합니다.
-미등록 non-Git 경로는 다음 명령으로 등록합니다.
+미등록 non-Git 경로는 첫 Question을 받은 뒤 CLI로 등록하지 않고 사용자에게 앱의 "Open as
+Folder" 등록을 안내합니다(아래 「folder 프로젝트 등록」).
 
-```text
-orca repo add --path <absolute-folder> --json
-```
+## folder 프로젝트 등록
 
-등록 응답만으로 진행하지 않습니다. `repo list --json`을 다시 읽고 exact path,
-`kind: folder`, repo id를 확인합니다. 같은 경로가 다른 kind로 나오거나 folder repo 등록을
-지원하지 않으면 중단합니다. non-Git 경로를 raw Git 저장소나 linked worktree로 바꾸지 않습니다.
+Orca 1.4.237에서 시험한 CLI 경로는 둘 다 Git이 아닌 새 폴더를 등록하지 못했습니다.
+
+- `orca repo add --path <absolute-folder> --json`: kind 옵션이 없어 git 검사를 거치고
+  `Not a valid git repository`로 거절합니다.
+- `orca project setup-existing-folder --project <id> --host local --path <absolute-folder> --kind folder --json`:
+  새 project id로 실행하면 `Imported folder does not match the selected project identity.`로
+  거절합니다. project id는 provider 식별자나 그 폴더의 Git remote와 맞아야 하는데, Git이 아닌 새
+  폴더에는 맞출 식별자가 없습니다. 실패한 실행은 project, setup, repo 목록을 바꾸지 않았습니다.
+
+그래서 Question으로 앱에서 폴더를 추가하고 "Open as Folder"를 고르도록 안내합니다. 완료 답을
+받으면 `repo list --json`을 다시 읽고 exact path, `kind: folder`, repo id를 확인합니다. 찾지
+못하거나 같은 경로가 다른 kind로 나오면 중단합니다. non-Git 경로를 raw Git 저장소나 linked
+worktree로 바꾸지 않습니다.
+
+## 첫 Question 전 실행 설정 확인
+
+첫 Question을 만들기 전에 이 스킬을 실행 중인 현재 대화의 provider와 model을 session
+metadata에서 확인합니다. provider가 effort를 지원하면 현재 값도 확인합니다. 현재 세션의 실효
+metadata에서 `approval_policy`와 `sandbox_mode`도 확인하고, Codex CLI가 지원하는 값이면 handoff
+때 각각 `-a <approval_policy>`와 `-s <sandbox_mode>`로 전달합니다. `never`,
+`danger-full-access`처럼 특정 값을 고정하거나 확인되지 않은 값을 추측하지 않습니다. 이 확인은
+읽기 전용이며 Orca 상태를 바꾸지 않습니다.
+
+확인 결과는 첫 Question에 다음처럼 반영합니다.
+
+- effort만 알 수 없으면 “effort는 확인되지 않아 새 세션 기본값을 사용한다”는 사실을 함께
+  표시하고 따로 묻지 않습니다.
+- approval policy 또는 sandbox mode를 알 수 없거나 CLI가 해당 인자를 지원하지 않거나 일부만
+  표현할 수 있으면 그 한계를 함께 표시하고, 새 세션의 기본값을 사용할지 선택받습니다. 예를 들어
+  `workspace-write`만 전달할 수 있고 네트워크 허용이나 추가 쓰기 경로 같은 별도 제한을 표현할 수
+  없다면 그 한계를 알리고 mode만으로 완전한 권한 승계를 주장하지 않습니다.
+- model 자체를 알 수 없으면 같은 model이라고 주장하지 말고 필요한 값만 함께 묻습니다.
+
+handoff 여부가 요청이나 저장 선호로 이미 정해졌어도 위 질문이 필요하면 그 질문만 첫
+Question으로 받습니다.
 
 ## Git worktree 생성
 
@@ -108,18 +139,9 @@ worktree path도 `--worktree`와 대조합니다. exit 0, `ok: true`, `workspace
 terminal을 만듭니다. Git과 folder workspace 모두 id를 줄이거나 path로 대체하지 않습니다.
 새 workspace를 다시 만들지 않고 기본 terminal도 삭제하지 않습니다.
 
-이 스킬을 실행 중인 현재 대화의 provider와 model을 session metadata에서 확인해 같은 설정의
-agent command를 사용합니다. provider가 effort를 지원하고 현재 값이 알려져 있으면 그대로
-유지합니다. 현재 세션의 실효 metadata에서 `approval_policy`와 `sandbox_mode`도 확인하고,
-Codex CLI가 지원하는 값이면 각각 `-a <approval_policy>`와 `-s <sandbox_mode>`로 전달합니다.
-`never`, `danger-full-access`처럼 특정 값을 고정하거나 확인되지 않은 값을 추측하지 않습니다.
-effort만 알 수 없다면 첫 Question에 “effort는 확인되지 않아 새 세션 기본값을 사용한다”는
-사실을 함께 표시하고 두 선택지 중 하나를 받습니다. approval policy 또는 sandbox mode를 알
-수 없거나 CLI가 해당 인자를 지원하지 않으면 그 사실을 첫 Question의 handoff 확인에 함께
-표시하고, 새 세션의 기본값을 사용할지 선택받습니다. 예를 들어
-`workspace-write`만 전달할 수 있고 네트워크 허용이나 추가 쓰기 경로 같은 별도 제한을 표현할
-수 없다면 mode만으로 완전한 권한 승계를 주장하지 않습니다. model 자체를 알 수 없으면 같은
-model이라고 주장하지 말고 필요한 값만 묻습니다. 동의 뒤 같은 확인을 반복하지 않습니다.
+첫 Question 전에 확인한 provider, model, effort와 첫 Question에서 받은 선택으로 agent
+command를 만듭니다. 확인된 `approval_policy`와 `sandbox_mode`는 지원되는 Codex CLI 인자로
+전달합니다. 생성 뒤 설정을 다시 확인하거나 같은 질문을 반복하지 않습니다.
 
 현재 가이드에서 확인한 `terminal create --worktree id:<full-id> --command ... --json`을 실행하고
 응답을 한 번 파싱해 정확한 새 handle을 얻습니다. `terminal wait --for tui-idle`이 성공하면
