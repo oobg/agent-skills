@@ -1,0 +1,242 @@
+/*
+ * consumer-ai-design 토큰
+ *
+ * 모든 값은 derive.md의 규칙에서 계산했다. 값을 손으로 고치지 말고, 기준
+ * (포인트 hue, 기준 글자 크기, 비율)을 바꾼 뒤 derive.md의 계산을 다시 돌린다.
+ *
+ * 구조
+ *   :root                     라이트 기준면 (흰 면, 친근한 구간)
+ *   [data-surface="dusk"]     면 전환 2단계 (짙은 중간, 역량·깊이)
+ *   [data-surface="trust"]    면 전환 3단계 (검정, 신뢰 구간)
+ *
+ * 구간 클래스 안에서는 같은 이름의 의미 토큰(--cai-bg, --cai-fg-rgb …)이 반전되므로
+ * 컴포넌트는 면을 몰라도 된다.
+ */
+
+:root {
+  /* ---------- 회색 사다리 (OKLCH L, C 0.003, h 75 — 거의 무채, 아주 약한 웜) ---------- */
+  --cai-paper: #ffffff;        /* L 1.000  라이트 기준면 */
+  --cai-paper-2: #f8f6f5;      /* L 0.975  부드러운 교차 섹션, 칩 트랙 바탕 */
+  --cai-paper-3: #eeeceb;      /* L 0.945  입력·칩·목업 바탕 */
+  --cai-ink: #171615;          /* L 0.200  라이트 위 글자, 라이트 위 primary pill */
+  --cai-ink-2: #6a6967;        /* L 0.520  미디어 위 보조 글자 전용 (평면 위에서는 불투명도 단계) */
+
+  --cai-dusk: #343331;         /* L 0.320  면 전환 2단계 */
+  --cai-night: #000000;        /*          신뢰 구간 기준면 */
+  --cai-night-alt: #0c0b0a;    /* L 0.150  신뢰 구간 교차 섹션 */
+  --cai-card: #1b1a19;         /* L 0.220  검정 위 카드 */
+  --cai-moon: #ffffff;         /*          검정 위 글자 */
+  --cai-moon-2: #acaaa9;       /* L 0.740  미디어 위 보조 글자 전용 */
+
+  /* ---------- 포인트: hue 하나, 면마다 명도 칸 하나 ---------- */
+  --cai-accent-hue: 255;
+  --cai-accent-on-paper: #186bc5;  /* oklch(.53 .16 255)  흰 5.32:1 */
+  --cai-accent-on-night: #6aa7f4;  /* oklch(.72 .13 255)  검정 8.45:1, 카드 6.99:1 */
+
+  /* ---------- 위계 = 불투명도 단계 (derive.md §3 대비표) ---------- */
+  --cai-alpha-1: 1;      /* 제목·본문 */
+  --cai-alpha-2: .72;    /* 리드·보조 본문 — 모든 면에서 4.5:1 이상 */
+  --cai-alpha-3: .62;    /* 캡션·메타 — 모든 면에서 4.5:1 이상 (텍스트 하한) */
+  --cai-alpha-4: .42;    /* 검정 면 큰 글자만, 라이트 면은 장식만 */
+  --cai-alpha-5: .28;    /* 비텍스트 장식, 정보가 중복된 라벨 */
+  --cai-alpha-line-paper: .10;
+  --cai-alpha-line-night: .14;
+
+  /* ---------- 의미 토큰 (라이트 기본값) ---------- */
+  --cai-bg: var(--cai-paper);
+  --cai-bg-alt: var(--cai-paper-2);
+  --cai-bg-raised: var(--cai-paper-3);
+  --cai-fg-rgb: 23 22 21;                 /* --cai-ink 채널 */
+  --cai-line: rgb(var(--cai-fg-rgb) / var(--cai-alpha-line-paper));
+  --cai-accent: var(--cai-accent-on-paper);
+  --cai-cta-bg: var(--cai-ink);           /* 라이트 위 검정 pill */
+  --cai-cta-fg: var(--cai-paper);
+  --cai-bar-tint: rgb(255 255 255 / .8);  /* 상단바 반투명 */
+
+  /* ---------- 활자 ---------- */
+  --cai-font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", system-ui, sans-serif;
+  --cai-wght-regular: 400;
+  /* 제목·버튼 단일 세미볼드: 가변축이면 560~600 중 한 값을 고정, 아니면 600. 700 이상 금지 */
+  --cai-wght-strong: 600;
+
+  /* 크기 = 기준 × 비율^n, 24 이하 짝수·24 초과 4의 배수로 반올림 (derive.md §4) */
+  --cai-size-caption: 13px;
+  --cai-size-body: 16px;
+  --cai-size-lead: 20px;
+  --cai-size-h3: 24px;
+  --cai-size-h2-sm: 32px;
+  --cai-size-h2: 40px;
+  --cai-size-h1-sub: 48px;
+  --cai-size-h1: 60px;
+
+  --cai-lh-body: 1.6;
+  --cai-lh-lead: 1.5;
+  --cai-lh-mid: 1.35;    /* 24~39px */
+  --cai-lh-display: 1.2; /* 40px 이상 */
+
+  /* 자간 = -1% - 0.04%p × (크기 - 16), [-3%, -1%], 0.5% 단위 */
+  --cai-track-body: -0.01em;
+  --cai-track-h3: -0.015em;
+  --cai-track-h2: -0.02em;
+  --cai-track-h1-sub: -0.025em;
+  --cai-track-h1: -0.03em;
+
+  /* ---------- 간격·격자 ---------- */
+  --cai-measure: 640px;         /* 본문 폭 40em × 16 */
+  --cai-container: 960px;       /* 본문 폭 × 1.5 */
+  --cai-gutter: 40px;           /* 본문 × 2.5 */
+  --cai-section-y: 120px;       /* 구간 최대 제목 × 2 */
+  --cai-gap: 24px;              /* = h3 크기 */
+  --cai-space-1: 4px;
+  --cai-space-2: 8px;
+  --cai-space-3: 12px;
+  --cai-space-4: 16px;
+  --cai-space-5: 24px;
+  --cai-space-6: 32px;
+  --cai-space-7: 48px;
+  --cai-space-8: 64px;
+
+  /* ---------- 형태 ---------- */
+  --cai-control-h: 48px;                       /* 본문 × 3 */
+  --cai-r-pill: calc(var(--cai-control-h) / 2); /* = 24 */
+  --cai-r-s: 16px;                             /* pill r × 2/3 */
+  --cai-r-m: 24px;                             /* pill r × 1 */
+  --cai-r-l: 32px;                             /* pill r × 4/3, 카드 바깥 */
+  --cai-pad-card: 16px;
+  --cai-r-inset: calc(var(--cai-r-l) - var(--cai-pad-card)); /* 안쪽 = 바깥 - padding */
+  --cai-r-section-end: clamp(var(--cai-r-l), 100vw / 18, var(--cai-container) / 12);
+
+  /* ---------- 그림자 (들리는 면·떠 있는 기기에만, 카드는 0) ---------- */
+  /* 커튼 리빌: 들린 본문 면 아래, 푸터 쪽으로 떨어진다 (양수 y) */
+  --cai-shadow-lift:
+    0 1px 2px rgb(0 0 0 / .02),
+    0 4px 8px rgb(0 0 0 / .03),
+    0 12px 24px rgb(0 0 0 / .04),
+    0 32px 64px rgb(0 0 0 / .05);
+  --cai-shadow-device:
+    0 1px 2px rgb(0 0 0 / .02),
+    0 2px 4px rgb(0 0 0 / .03),
+    0 8px 16px rgb(0 0 0 / .03),
+    0 24px 48px rgb(0 0 0 / .04),
+    0 48px 96px rgb(0 0 0 / .05);
+  --cai-shadow-card: none;
+
+  /* ---------- 블러 ---------- */
+  --cai-blur-bar: 16px;
+  --cai-blur-media: 24px;
+  --cai-dim-media: .6;
+
+  /* ---------- 모션 ---------- */
+  --cai-ease-sheet: cubic-bezier(.32, .72, 0, 1);
+  --cai-ease-rise: cubic-bezier(.22, 1, .36, 1);   /* easeOutQuint */
+  --cai-dur-press: 80ms;
+  --cai-dur-hover: 160ms;
+  --cai-dur-sheet: 320ms;
+  --cai-dur-track: 560ms;
+  --cai-dur-rise: 880ms;
+  --cai-rise: 24px;           /* h1 × 0.4 */
+  --cai-stagger: 120ms;
+  --cai-blur-in: 12px;
+}
+
+/* ---------- 파생 글자 토큰 ----------
+ * 커스텀 프로퍼티의 var()는 선언된 요소에서 계산된 뒤 상속된다. :root에만 두면
+ * 면 안에서도 라이트 ink 값이 그대로 내려오므로, 면 스코프마다 다시 계산한다.
+ */
+:root,
+[data-surface] {
+  --cai-fg: rgb(var(--cai-fg-rgb) / var(--cai-alpha-1));
+  --cai-fg-2: rgb(var(--cai-fg-rgb) / var(--cai-alpha-2));
+  --cai-fg-3: rgb(var(--cai-fg-rgb) / var(--cai-alpha-3));
+  --cai-fg-4: rgb(var(--cai-fg-rgb) / var(--cai-alpha-4));
+  --cai-fg-5: rgb(var(--cai-fg-rgb) / var(--cai-alpha-5));
+}
+
+/* ---------- 면 전환 2단계 ---------- */
+[data-surface="dusk"] {
+  --cai-bg: var(--cai-dusk);
+  --cai-bg-alt: var(--cai-dusk);
+  --cai-bg-raised: var(--cai-dusk);       /* 2단계에는 카드를 두지 않는다 */
+  --cai-fg-rgb: 255 255 255;
+  --cai-line: rgb(var(--cai-fg-rgb) / var(--cai-alpha-line-night));
+  --cai-accent: var(--cai-accent-on-night);
+  --cai-cta-bg: var(--cai-moon);
+  --cai-cta-fg: var(--cai-ink);
+  --cai-bar-tint: rgb(0 0 0 / .6);
+  background: var(--cai-bg);
+  color: var(--cai-fg);
+}
+
+/* ---------- 면 전환 3단계: 신뢰 구간 ---------- */
+[data-surface="trust"] {
+  --cai-bg: var(--cai-night);
+  --cai-bg-alt: var(--cai-night-alt);
+  --cai-bg-raised: var(--cai-card);
+  --cai-fg-rgb: 255 255 255;
+  --cai-line: rgb(var(--cai-fg-rgb) / var(--cai-alpha-line-night));
+  --cai-accent: var(--cai-accent-on-night);
+  --cai-cta-bg: var(--cai-moon);   /* 검정 위 흰 pill */
+  --cai-cta-fg: var(--cai-ink);
+  --cai-bar-tint: rgb(0 0 0 / .6);
+  background: var(--cai-bg);
+  color: var(--cai-fg);
+}
+
+/* ---------- 모바일: 비율 1.16, 기준 15 ---------- */
+@media (max-width: 720px) {
+  :root {
+    --cai-size-caption: 13px;
+    --cai-size-body: 15px;
+    --cai-size-lead: 18px;
+    --cai-size-h3: 20px;
+    --cai-size-h2-sm: 24px;
+    --cai-size-h2: 28px;
+    --cai-size-h1-sub: 32px;
+    --cai-size-h1: 36px;
+    --cai-track-h2: -0.015em;
+    --cai-track-h1-sub: -0.015em;
+    --cai-track-h1: -0.02em;
+    --cai-gutter: 24px;
+    --cai-section-y: 72px;
+    --cai-gap: 16px;
+    --cai-control-h: 44px;
+    --cai-rise: 16px;
+  }
+}
+
+/* ---------- 기본 바탕 ---------- */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--cai-bg);
+  color: var(--cai-fg);
+  font-family: var(--cai-font);
+  font-size: var(--cai-size-body);
+  font-weight: var(--cai-wght-regular);
+  line-height: var(--cai-lh-body);
+  letter-spacing: var(--cai-track-body);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cai-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --cai-dur-hover: 0ms;
+    --cai-dur-sheet: 0ms;
+    --cai-dur-track: 0ms;
+    --cai-dur-rise: 0ms;
+    --cai-rise: 0px;
+    --cai-stagger: 0ms;
+    --cai-blur-in: 0px;
+  }
+}

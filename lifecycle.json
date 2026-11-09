@@ -107,6 +107,15 @@
         "grok"
       ]
     },
+    "consumer-ai-design": {
+      "status": "active",
+      "providers": [
+        "claude",
+        "codex",
+        "gemini",
+        "grok"
+      ]
+    },
     "eli5-design": {
       "status": "active",
       "providers": [
