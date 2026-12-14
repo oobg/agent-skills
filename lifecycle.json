@@ -53,6 +53,15 @@
         "grok"
       ]
     },
+    "skill-diet": {
+      "status": "active",
+      "providers": [
+        "claude",
+        "codex",
+        "gemini",
+        "grok"
+      ]
+    },
     "ux-writing": {
       "status": "active",
       "providers": [

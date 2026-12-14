@@ -12,6 +12,7 @@
 | --- | --- |
 | [question-design](skills/question-design/SKILL.md) | 질문과 프롬프트의 전제와 범위를 다듬고 기획, 전략, 분석 문서를 여러 관점에서 검토합니다. |
 | [domain-ontology](skills/domain-ontology/SKILL.md) | 회사, 개인, 작업 방식, 과거 결정처럼 축적된 지식이 필요한 요청에서 온톨로지를 읽고 근거를 제시합니다. |
+| [skill-diet](skills/skill-diet/SKILL.md) | 규칙이 쌓인 스킬이나 지시문을 원문 전부 읽고 규칙마다 근거를 찾아 단순화 계획을 내며, 고르면 안전·버그 수정이나 단순화까지 고칩니다. |
 
 ### 문서와 글쓰기
 
