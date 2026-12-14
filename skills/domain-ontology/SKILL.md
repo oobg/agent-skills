@@ -244,17 +244,18 @@ source에 없는 세부를 기존 claim에서 끌어와 채우지 않는다. sou
   and is never inherited from a previous ingestion.
 - **Send each document with that tenant's own credential.** Never reuse another tenant's config.
 - **`sources/` is immutable** raw provenance; DB and extractions are generated.
+- **Never save or commit secrets** (API keys, tokens, passwords) to `sources/`. If a source contains one, tell the user before ingesting.
 - **Commit each successfully ingested raw source immediately and separately.** Use exact paths;
   never `git add -A`, `git commit -a`, or a pathspec-free `git commit` in a dirty ontology worktree.
 - **Never run `bin/build.py` full rebuild** — breaks Phase-2 file-id links. Incremental only.
-- **Never move a document between tenants by re-loading it** — `docs.py` errors out on tenant change. Company work stays company; personal material stays personal.
+- **Never move a document between tenants by re-sending it** under another tenant's config. Company work stays company; personal material stays personal.
 - **Honesty:** only claims the source actually states; mark weak/unverified sources as low-confidence in the doc and its claims. Don't fabricate.
 - **Read scope:** 조회도 답변도 활성 스코프 안에 머문다 — 공유 노드는 스코프 밖 노출 권한이 아니다.
 
 ## Common mistakes
 - Ingesting silently, or not asking which tenant.
 - Inventing new concept names for ones that exist → fragments the graph. Reuse.
-- Writing the extraction JSON's `path` under the wrong tenant's `sources/` (load warns — don't ignore it).
+- Writing the extraction JSON's `path` under the wrong tenant's `sources/` — check it before sending.
 - Leaving a successfully ingested raw source uncommitted, or mixing generated/unrelated files into its provenance commit.
 - Answering a domain question cold without querying, or answering with no 근거 줄(형식은 `recall.md`).
 - Stopping after ingest — after loading, proceed with the user's real request.
