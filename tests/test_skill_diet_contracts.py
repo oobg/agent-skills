@@ -57,6 +57,26 @@ class SkillDietContractTests(unittest.TestCase):
         self.assertIn("안전 규칙은 한 곳에 한 번만 쓴다", self.text)
         self.assertIn("훅·deny 규칙·스크립트", self.text)
 
+    def test_judges_moves_by_load_not_total(self):
+        self.assertIn("@import", self.text)
+        self.assertIn("함께 로드되므로 이사다", self.text)
+        self.assertIn("조건부로 읽히면 단순화다", self.text)
+        self.assertIn("과제별로 읽는 분량", self.text)
+        self.assertIn("전체 합계가 아니라 착수 분량과 과제별 분량으로 판단한다", self.text)
+
+    def test_filters_excess_emphasis_but_keeps_invariants(self):
+        for word in ("MUST", "ALWAYS", "NEVER", "IMPORTANT", "CRITICAL", "철저히", "멈추지 말고"):
+            self.assertIn(word, self.text)
+        self.assertIn("진짜 불변식만 남기고", self.text)
+        self.assertIn("평서문이나 짧은 이유로 바꾼다", self.text)
+
+    def test_checks_contradictions_beyond_safeguards(self):
+        self.assertIn("모순은 안전장치 밖에서도 찾는다", self.text)
+        self.assertIn("사용자·프로젝트·하위 폴더 지시끼리", self.text)
+        self.assertIn("지시문 점검 도구가 있으면 그 결과를 입력으로 쓴다", self.text)
+        # 존재를 확인하지 못한 도구 이름은 쓰지 않는다.
+        self.assertNotIn("prompt-audit", self.text)
+
     def test_says_user_not_owner(self):
         self.assertNotIn("주인", self.raw)
 
