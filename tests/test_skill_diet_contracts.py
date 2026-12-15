@@ -35,6 +35,10 @@ class SkillDietContractTests(unittest.TestCase):
         self.assertIn("diff -rq", self.text)
         self.assertIn("실제로 쓰이는 판", self.text)
 
+    def test_always_checks_install_record_or_reports_it(self):
+        self.assertIn("설치 기록(skill-lock)은 꼭 확인하고, 확인하지 못하면 그렇다고 보고서에 적는다", self.text)
+        self.assertIn("홈 디렉터리를 훑거나", self.text)
+
     def test_leaves_unrelated_changes_alone(self):
         self.assertIn("무관한 staged·미커밋 변경", self.text)
 
