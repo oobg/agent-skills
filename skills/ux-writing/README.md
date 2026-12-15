@@ -20,7 +20,7 @@
 | 강도 | 대상 | 적용 범위 |
 | --- | --- | --- |
 | 경량 | 내부 문서, 코드 주석 | 정확성과 명확성 |
-| 표준 | 제품 UI, 외부 README와 가이드 | 체크리스트와 출력 게이트 |
+| 표준 | 제품 UI, 외부 README와 가이드 | 점검 항목과 출력 게이트 |
 | 고위험 | 결제, 삭제, 보안, 법률, 접근성 | 정확성 우선, fresh-eyes 감사 추가 |
 
 프로젝트의 glossary, register, 브랜드 규칙이 기본 `~해요`체보다 우선합니다.
@@ -130,6 +130,7 @@ ux-writing/
 │   ├── deep-mode.md
 │   ├── glossary.md
 │   ├── ontology-boost.md
+│   ├── principles.md
 │   ├── register.md
 │   ├── setup.md
 │   ├── translation-ese.md
@@ -144,7 +145,8 @@ ux-writing/
     └── register_check.py
 ```
 
-- [`SKILL.md`](SKILL.md): 적용 범위, 원칙, 출력 게이트
+- [`SKILL.md`](SKILL.md): 라우팅, 충돌 우선순위, 사실성과 멈춤 규칙, 출력 게이트
+- [`references/principles.md`](references/principles.md): 코어밸류와 프린시플 해설, 문구 유형별 시작점, AI 티 신호, 점검 항목
 - [`references/`](references): 화면 단위 사실성과 접근성, 어체, 긴 글처럼 해당 작업에
   필요할 때만 여는 상세 규칙과 예시
 - [`agents/copy-auditor.md`](agents/copy-auditor.md): 배치와 고위험 문구의 fresh-eyes 점검

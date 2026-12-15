@@ -22,7 +22,7 @@
   "그래도 뭔가 기계적이다"라고 재차 지적할 때
 
 사용자가 그냥 "다듬어줘", "AI 티 빼줘"라고만 하면 **열지 않는다.** 기본
-흐름(SKILL.md 표 → 필요시 ai-tells.md/translation-ese.md)으로 충분하다.
+흐름(SKILL.md와 principles.md의 신호 표, 필요하면 ai-tells.md나 translation-ese.md)으로 충분하다.
 
 ## 적용 순서와 가드
 
