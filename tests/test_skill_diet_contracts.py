@@ -85,6 +85,13 @@ class SkillDietContractTests(unittest.TestCase):
         self.assertIn("/simplify", description)
         self.assertIn("사용하지 않는다", description)
 
+    def test_four_verdicts_match_across_description_body_and_readme(self):
+        description = self.raw.split("---", 2)[1]
+        self.assertIn("지울·합칠·옮길·남길", description)
+        self.assertIn("지운다, 합친다, 옮긴다, 남긴다", self.text)
+        readme = " ".join(README.read_text(encoding="utf-8").split())
+        self.assertIn("지울지, 합칠지, 옮길지, 남길지", readme)
+
     def test_report_only_by_default_and_fixed_closing_line(self):
         self.assertIn("기본은 보고서만 낸다", self.text)
         self.assertIn("아니면 그냥 제가 다 고칠까요?", self.text)
