@@ -37,7 +37,16 @@ class SkillDietContractTests(unittest.TestCase):
 
     def test_checks_install_record_for_skills_or_reports_it(self):
         self.assertIn("스킬을 점검할 때는 설치 기록(skill-lock)을 꼭 확인하고, 확인하지 못하면 그렇다고 보고서에 적는다", self.text)
+        self.assertIn("스킬이 아닌 지시문은 설치 기록을 보지 않고, 사용자가 준 파일과 그 프로젝트·하위 폴더만 후보로 삼는다", self.text)
+        self.assertIn("사용자가 말하지 않은 사용자 수준 파일", self.text)
+        self.assertIn("시도했으나 막힘", self.text)
         self.assertIn("홈 디렉터리를 훑거나", self.text)
+
+    def test_stops_fix_and_reevaluate_loop(self):
+        self.assertIn("고치고 재평가하는 것은 한 요청에 2회까지다", self.text)
+        self.assertIn("재평가에서 회귀가 없으면 멈춘다", self.text)
+        self.assertIn("한계로만 적고 멈춘다", self.text)
+        self.assertIn("원인이 된 변경을 한 번 되돌리고, 그래도 남으면 사용자에게 묻는다", self.text)
 
     def test_leaves_unrelated_changes_alone(self):
         self.assertIn("무관한 staged·미커밋 변경", self.text)
